@@ -1,0 +1,108 @@
+<main class="page">
+
+  <div class="form-page">
+
+    <!-- Header -->
+    <header class="form-header">
+      <a routerLink="/catalogo" class="btn-volver" aria-label="Volver">← Volver</a>
+      <div>
+        <p class="hero-sub">{{ esEdicion ? 'Modificar registro' : 'Nuevo registro' }}</p>
+        <h1 class="form-title">{{ esEdicion ? 'Editar Producto' : 'Crear Producto' }}</h1>
+      </div>
+    </header>
+
+    <!-- Cargando -->
+    <div *ngIf="cargando" class="estado" role="status">
+      <div class="spinner"></div>
+      <p>Cargando...</p>
+    </div>
+
+    <div *ngIf="!cargando">
+
+      <!-- Alertas -->
+      <div *ngIf="exito" class="alerta alerta-ok" role="status" aria-live="polite">✓ {{ exito }}</div>
+      <div *ngIf="error" class="alerta alerta-error" role="alert" aria-live="assertive">⚠ {{ error }}</div>
+
+      <!-- Formulario -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form-card">
+
+        <!-- Nombre -->
+        <div class="campo" [class.campo-invalido]="invalido('nombre')">
+          <label for="nombre">Nombre <span class="req">*</span></label>
+          <input id="nombre" type="text" formControlName="nombre"
+                 placeholder="Ej: Laptop HP Pavilion"
+                 [attr.aria-invalid]="invalido('nombre')"
+                 aria-describedby="nombre-err" />
+          <span id="nombre-err" class="campo-error" *ngIf="invalido('nombre')" role="alert">
+            {{ errorMsg('nombre') }}
+          </span>
+        </div>
+
+        <!-- Descripción -->
+        <div class="campo" [class.campo-invalido]="invalido('descripcion')">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" formControlName="descripcion" rows="3"
+                    placeholder="Describe brevemente el producto..."
+                    [attr.aria-invalid]="invalido('descripcion')"
+                    aria-describedby="desc-err"></textarea>
+          <span id="desc-err" class="campo-error" *ngIf="invalido('descripcion')" role="alert">
+            {{ errorMsg('descripcion') }}
+          </span>
+        </div>
+
+        <!-- Precio + Stock -->
+        <div class="fila-doble">
+          <div class="campo" [class.campo-invalido]="invalido('precio')">
+            <label for="precio">Precio (USD) <span class="req">*</span></label>
+            <input id="precio" type="number" formControlName="precio"
+                   placeholder="0.00" min="0.01" step="0.01"
+                   [attr.aria-invalid]="invalido('precio')"
+                   aria-describedby="precio-err" />
+            <span id="precio-err" class="campo-error" *ngIf="invalido('precio')" role="alert">
+              {{ errorMsg('precio') }}
+            </span>
+          </div>
+
+          <div class="campo" [class.campo-invalido]="invalido('stock')">
+            <label for="stock">Stock <span class="req">*</span></label>
+            <input id="stock" type="number" formControlName="stock"
+                   placeholder="0" min="0"
+                   [attr.aria-invalid]="invalido('stock')"
+                   aria-describedby="stock-err" />
+            <span id="stock-err" class="campo-error" *ngIf="invalido('stock')" role="alert">
+              {{ errorMsg('stock') }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Categoría -->
+        <div class="campo" [class.campo-invalido]="invalido('categoria')">
+          <label for="categoria">Categoría</label>
+          <input id="categoria" type="text" formControlName="categoria"
+                 placeholder="Ej: Electrónica, Ropa..." />
+        </div>
+
+        <!-- URL Imagen -->
+        <div class="campo" [class.campo-invalido]="invalido('imagenUrl')">
+          <label for="imagenUrl">URL de Imagen</label>
+          <input id="imagenUrl" type="url" formControlName="imagenUrl"
+                 placeholder="https://..." />
+        </div>
+
+        <p class="nota-req"><span class="req">*</span> Campos obligatorios</p>
+
+        <!-- Botones -->
+        <div class="form-actions">
+          <a routerLink="/catalogo" class="btn-cancelar">Cancelar</a>
+          <button type="submit" class="btn-guardar"
+                  [disabled]="guardando"
+                  [attr.aria-busy]="guardando">
+            <span *ngIf="!guardando">{{ esEdicion ? 'Guardar cambios' : 'Crear producto' }}</span>
+            <span *ngIf="guardando" role="status">Guardando...</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</main>

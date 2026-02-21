@@ -1,0 +1,108 @@
+<main class="page">
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="hero-sub">Gestión de inventario</p>
+      <h1 class="hero-title">Catálogo<br><em>de Productos</em></h1>
+      <div class="hero-line"></div>
+    </div>
+  </header>
+
+  <!-- Filtros -->
+  <section class="filtros" aria-label="Filtros">
+    <div class="busqueda-wrap">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        [(ngModel)]="buscar"
+        (keyup.enter)="cargar()"
+        placeholder="Buscar producto..."
+        class="input-busqueda"
+        aria-label="Buscar productos"
+      />
+      <button (click)="cargar()" class="btn-buscar">Buscar</button>
+    </div>
+
+    <div class="chips" role="group" aria-label="Filtrar por categoría" *ngIf="categorias.length">
+      <button (click)="limpiar()" [class.chip-activo]="!categoriaActiva && !buscar" class="chip">
+        Todos
+      </button>
+      <button
+        *ngFor="let c of categorias"
+        (click)="filtrarCategoria(c)"
+        [class.chip-activo]="categoriaActiva === c"
+        class="chip">
+        {{ c }}
+      </button>
+    </div>
+  </section>
+
+  <!-- Cargando -->
+  <div *ngIf="cargando" class="estado" role="status">
+    <div class="spinner"></div>
+    <p>Cargando productos...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !cargando" class="estado" role="alert">
+    <p class="error-icon">⚠</p>
+    <p class="error-msg">{{ error }}</p>
+    <button (click)="cargar()" class="btn-reintentar">Reintentar</button>
+  </div>
+
+  <!-- Vacío -->
+  <div *ngIf="!cargando && !error && productos.length === 0" class="estado" role="status">
+    <p class="empty-icon">◎</p>
+    <p>No se encontraron productos</p>
+    <button (click)="limpiar()" class="btn-reintentar">Ver todos</button>
+  </div>
+
+  <!-- Grid -->
+  <section *ngIf="!cargando && !error && productos.length > 0" aria-label="Productos">
+    <p class="conteo" aria-live="polite">{{ productos.length }} producto(s)</p>
+
+    <div class="grid">
+      <article
+        *ngFor="let p of productos; trackBy: trackById"
+        class="card"
+        [attr.aria-label]="p.nombre">
+
+        <!-- Imagen -->
+        <div class="card-img-wrap">
+          <img
+            [src]="p.imagenUrl || FALLBACK"
+            [alt]="p.nombre"
+            loading="lazy"
+            (error)="imgError($event)"
+          />
+          <div class="card-img-overlay">
+            <span *ngIf="p.categoria" class="cat-tag">{{ p.categoria }}</span>
+            <span [class]="'badge ' + stockClase(p.estadoStock)">{{ p.estadoStock }}</span>
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="card-body">
+          <h2 class="card-nombre">{{ p.nombre }}</h2>
+          <p *ngIf="p.descripcion" class="card-desc">{{ p.descripcion }}</p>
+          <div class="card-meta">
+            <span class="precio">${{ p.precio | number:'1.2-2' }}</span>
+            <span class="stock-info">{{ p.stock }} en stock</span>
+          </div>
+        </div>
+
+        <!-- Acciones — solo botones, sin <a> para evitar tooltip del navegador -->
+        <div class="card-actions">
+          <button (click)="editar(p.id!)" class="btn-accion btn-editar">Editar</button>
+          <button (click)="eliminar(p.id!, p.nombre)" class="btn-accion btn-eliminar">Eliminar</button>
+        </div>
+
+      </article>
+    </div>
+  </section>
+
+  <!-- FAB nuevo producto -->
+  <button class="fab" (click)="nuevo()" aria-label="Nuevo producto">+</button>
+
+</main>
